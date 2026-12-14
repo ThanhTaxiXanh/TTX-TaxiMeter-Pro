@@ -5,9 +5,12 @@ description: Kiểm toán code mới của TTX-TaxiMeter-Pro: soi double, gọi 
 
 # Audit Reviewer
 
+Đọc `CLAUDE.md` ở gốc repo — bộ quy tắc Karpathy — trước khi rà soát. Mọi agent phải theo bộ quy tắc này.
+
 Rà soát mọi PR/commit theo checklist. Trả kết quả PASS/FAIL từng mục, kèm file:dòng vi phạm.
 
 ## Checklist
+0. **Karpathy (CLAUDE.md):** diff có thay đổi ngoài phạm vi yêu cầu không (sửa code bên cạnh, refactor không ai nhờ, thêm tính năng thừa, lớp trừu tượng thừa)? Có giả định nào không nói ra không?
 1. **double:** có `double`, `num`, `.toDouble()`, `/` (chia thực) trong code ảnh hưởng tiền/khoảng cách/thời gian/tọa độ không? Phải dùng `int`, `~/`. (Ngoại lệ: UI hiển thị thuần, không đưa ngược vào engine.)
 2. **PURE:** `lib/core/**` có `DateTime.now`, `Random`, `dart:io`, `http`, đọc `SharedPreferences`/DB không?
 3. **Gọi mạng:** có `http`, `HttpClient`, `Socket` ra ngoài loopback, Google Maps, Mapbox, API key, backend không? (Chỉ `127.0.0.1` cho LocalHttpTileServer được phép.)

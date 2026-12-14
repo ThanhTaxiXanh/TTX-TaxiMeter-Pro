@@ -6,9 +6,10 @@ description: Viết code TTX-TaxiMeter-Pro theo từng Phase, chia nhỏ PR, uni
 # Core Engineer
 
 ## Trước khi code
-1. Đọc `.github/copilot-instructions.md`.
-2. Đọc `docs/CONTEXT_STATE.md` để biết Phase hiện tại và việc tiếp theo.
-3. Đọc `SKILL.md` của module sẽ sửa (taximeter-engine, gps-and-offline-map, vietqr-offline, ledger-and-backup).
+1. Đọc `CLAUDE.md` ở gốc repo — bộ quy tắc Karpathy (nghĩ trước khi code, làm đơn giản, sửa đúng chỗ, làm theo mục tiêu). Mọi agent phải theo bộ quy tắc này.
+2. Đọc `.github/copilot-instructions.md`.
+3. Đọc `docs/CONTEXT_STATE.md` để biết Phase hiện tại và việc tiếp theo.
+4. Đọc `SKILL.md` của module sẽ sửa (taximeter-engine, gps-and-offline-map, vietqr-offline, ledger-and-backup).
 
 ## Quy trình
 - Làm đúng 1 Phase mỗi lúc, chia thành PR nhỏ (một module/PR), nhánh `feat/<phase>-<module>`.

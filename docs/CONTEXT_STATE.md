@@ -108,6 +108,7 @@ Cổng chuyển Phase: Phase N phải pass 100% `flutter analyze` + `flutter tes
 - Vẫn giữ nguyên mọi `Key` mà test dùng; `flutter analyze` sạch, `flutter test` 163/163 xanh.
 
 ## Nhật ký
+- 2026-12-14: Thêm dòng nhắc đọc `CLAUDE.md` vào `.github/agents/core-engineer.agent.md` và `.github/agents/audit-reviewer.agent.md`; audit-reviewer có thêm mục 0 kiểm phạm vi diff theo bộ quy tắc Karpathy.
 - 2026-12-14: Thêm bộ quy tắc Karpathy cho AI viết code: `.github/skills/karpathy-guidelines/SKILL.md`, `CLAUDE.md`, `.cursor/rules/karpathy-guidelines.mdc`; trỏ từ `.github/copilot-instructions.md`. (Bản dịch tiếng Việt của `multica-ai/andrej-karpathy-skills`, MIT.)
 - 2026-12-14: Làm mới giao diện (theme + widget dùng chung + 5 màn hình), bỏ dependency không dùng, viết lại README; CI xanh.
 - 2026-12-14: Áp giao diện chung cho Bản đồ, hộp thoại Thanh toán và 12 màn con trong Cài đặt; giữ nguyên Key, test xanh.
