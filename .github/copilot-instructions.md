@@ -3,12 +3,12 @@
 > Mọi AI (Copilot, Claude, ChatGPT...) PHẢI đọc file này đầu tiên ở mọi phiên.
 
 ## Quy tắc vận hành
-1. **Luôn đọc `docs/CONTEXT_STATE.md` và `SKILL.md` liên quan trước khi sửa code.**
+1. **Luôn đọc `docs/CONTEXT_STATE.md`, `CLAUDE.md` (quy tắc hạnh kiểm: nghĩ trước khi code, đơn giản, sửa đúng chỗ, làm theo mục tiêu) và `SKILL.md` liên quan trước khi sửa code.**
 2. **Luôn cập nhật `docs/CONTEXT_STATE.md` sau khi hoàn thành task.**
 3. Chủ dự án làm việc 100% trên điện thoại qua GitHub. Build, test, APK chạy trên GitHub Actions (`.github/workflows/flutter-ci.yml`).
 4. Không sang Phase N+1 nếu Phase N chưa pass 100% `flutter analyze` + `flutter test` trên GitHub Actions và chưa cập nhật CONTEXT_STATE.
 5. Dùng agent: `.github/agents/core-engineer.agent.md` (viết code), `.github/agents/audit-reviewer.agent.md` (rà soát).
-6. Skill theo module: `.github/skills/<tên>/SKILL.md` (taximeter-engine, gps-and-offline-map, vietqr-offline, ledger-and-backup).
+6. Skill theo module: `.github/skills/<tên>/SKILL.md` (taximeter-engine, gps-and-offline-map, vietqr-offline, ledger-and-backup, karpathy-guidelines).
 
 ## Sản phẩm
 Ứng dụng đồng hồ tính tiền taxi Android cho 1 tài xế. Không backend, không dịch vụ trả phí. Flutter/Dart + Kotlin (chỉ Foreground Service + MethodChannel). UI Tiếng Việt, Material 3, Dark Mode mặc định.
