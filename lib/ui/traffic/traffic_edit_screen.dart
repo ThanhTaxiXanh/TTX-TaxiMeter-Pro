@@ -6,6 +6,7 @@ import '../../domain/traffic/traffic_geojson.dart';
 import '../../domain/traffic/traffic_models.dart';
 import '../../domain/traffic/traffic_overrides.dart';
 import '../../platform/current_position.dart';
+import '../common/widgets.dart';
 
 /// Them / sua mot diem giao thong nhap tay (gioi han toc do, bien, camera).
 class TrafficEditScreen extends ConsumerStatefulWidget {
@@ -101,8 +102,9 @@ class _TrafficEditScreenState extends ConsumerState<TrafficEditScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.item == null ? 'Thêm điểm giao thông' : 'Sửa điểm giao thông')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: <Widget>[
+          const SectionHeader(title: 'Loại điểm'),
           SegmentedButton<String>(
             segments: const <ButtonSegment<String>>[
               ButtonSegment<String>(value: 'SPEED_LIMIT', label: Text('Tốc độ')),
@@ -139,7 +141,7 @@ class _TrafficEditScreenState extends ConsumerState<TrafficEditScreen> {
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(labelText: 'Tốc độ tối đa (km/h)'),
             ),
-          const SizedBox(height: 8),
+          const SectionHeader(title: 'Vị trí'),
           TextField(
             key: const Key('edit_lat'),
             controller: _lat,
@@ -161,6 +163,7 @@ class _TrafficEditScreenState extends ConsumerState<TrafficEditScreen> {
               label: const Text('Dùng vị trí hiện tại'),
             ),
           ),
+          const SectionHeader(title: 'Ghi chú'),
           TextField(
             key: const Key('edit_note'),
             controller: _note,
@@ -171,7 +174,7 @@ class _TrafficEditScreenState extends ConsumerState<TrafficEditScreen> {
               padding: const EdgeInsets.only(top: 12),
               child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           FilledButton(key: const Key('edit_save'), onPressed: _save, child: const Text('Lưu')),
         ],
       ),

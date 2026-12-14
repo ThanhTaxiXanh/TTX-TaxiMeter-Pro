@@ -7,6 +7,7 @@ import '../../data/bank/bank_repository.dart';
 import '../../payment/vietqr_payload_builder.dart';
 import '../../platform/files.dart';
 import '../../platform/image_resize.dart';
+import '../common/widgets.dart';
 import 'bank_picker.dart';
 import 'qr_with_logos.dart';
 
@@ -79,41 +80,68 @@ class _BankSettingsScreenState extends ConsumerState<BankSettingsScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
               children: <Widget>[
-                if (_accounts.isEmpty) const Text('Chưa có tài khoản. Bấm "Thêm tài khoản" để nhập.'),
-                for (final DriverAccount a in _accounts)
-                  Card(
-                    child: ListTile(
-                      key: Key('account_${a.id}'),
-                      leading: Icon(a.isDefault ? Icons.star : Icons.account_balance, color: a.isDefault ? Colors.amber : null),
-                      title: Text('${_bankNames[a.bin] ?? a.bin} · ${a.accountNumber}'),
-                      subtitle: Text('${a.holder}${a.label.isEmpty ? '' : ' · ${a.label}'}${a.isDefault ? ' · Mặc định' : ''}'),
-                      onTap: () => _edit(a),
-                      trailing: PopupMenuButton<String>(
-                        key: Key('menu_${a.id}'),
-                        onSelected: (String v) async {
-                          if (v == 'default') {
-                            await ref.read(bankRepositoryProvider).setDefault(a.id!);
-                            await _load();
-                          } else if (v == 'delete') {
-                            await _delete(a);
-                          } else {
-                            await _edit(a);
-                          }
-                        },
-                        itemBuilder: (_) => <PopupMenuEntry<String>>[
-                          if (!a.isDefault) const PopupMenuItem<String>(value: 'default', child: Text('Đặt làm mặc định')),
-                          const PopupMenuItem<String>(value: 'edit', child: Text('Sửa')),
-                          const PopupMenuItem<String>(value: 'delete', child: Text('Xóa')),
-                        ],
+                if (_accounts.isEmpty)
+                  const EmptyState(
+                    icon: Icons.account_balance_outlined,
+                    title: 'Chưa có tài khoản',
+                    message: 'Bấm "Thêm tài khoản" để nhập ngân hàng, số tài khoản và tên chủ tài khoản.',
+                  )
+                else ...<Widget>[
+                  const SectionHeader(title: 'Tài khoản đã lưu'),
+                  for (final DriverAccount a in _accounts)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: AppCard(
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                        borderColor: a.isDefault
+                            ? Theme.of(context).colorScheme.primary.withOpacity(0.45)
+                            : null,
+                        child: ListTile(
+                          key: Key('account_${a.id}'),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          leading: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.primary.withOpacity(0.14),
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                            child: Icon(
+                              a.isDefault ? Icons.star : Icons.account_balance,
+                              size: 20,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
+                          title: Text('${_bankNames[a.bin] ?? a.bin} · ${a.accountNumber}'),
+                          subtitle: Text('${a.holder}${a.label.isEmpty ? '' : ' · ${a.label}'}'),
+                          onTap: () => _edit(a),
+                          trailing: PopupMenuButton<String>(
+                            key: Key('menu_${a.id}'),
+                            onSelected: (String v) async {
+                              if (v == 'default') {
+                                await ref.read(bankRepositoryProvider).setDefault(a.id!);
+                                await _load();
+                              } else if (v == 'delete') {
+                                await _delete(a);
+                              } else {
+                                await _edit(a);
+                              }
+                            },
+                            itemBuilder: (_) => <PopupMenuEntry<String>>[
+                              if (!a.isDefault) const PopupMenuItem<String>(value: 'default', child: Text('Đặt làm mặc định')),
+                              const PopupMenuItem<String>(value: 'edit', child: Text('Sửa')),
+                              const PopupMenuItem<String>(value: 'delete', child: Text('Xóa')),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Tài khoản mặc định dùng để tạo mã QR khi thu tiền; có thể đổi tài khoản ngay trên màn hình QR. '
-                  'Mã QR tạo ngay trên máy, không gửi dữ liệu đi đâu. Số tài khoản và logo nằm trong cơ sở dữ liệu và đi theo bản sao lưu.',
+                ],
+                const NoticeCard(
+                  message: 'Tài khoản mặc định dùng để tạo mã QR khi thu tiền; có thể đổi tài khoản ngay trên màn hình QR. '
+                      'Mã QR tạo ngay trên máy, không gửi dữ liệu đi đâu. Số tài khoản và logo nằm trong cơ sở dữ liệu và đi theo bản sao lưu.',
                 ),
               ],
             ),
@@ -256,8 +284,9 @@ class _BankAccountEditScreenState extends ConsumerState<BankAccountEditScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.account == null ? 'Thêm tài khoản' : 'Sửa tài khoản')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: <Widget>[
+          const SectionHeader(title: 'Nhận tiền'),
           InkWell(
             key: const Key('bank'),
             onTap: _pickBank,
@@ -296,18 +325,35 @@ class _BankAccountEditScreenState extends ConsumerState<BankAccountEditScreen> {
             value: _default,
             onChanged: (bool v) => setState(() => _default = v),
           ),
-          const Divider(),
+          const SectionHeader(title: 'Logo trên mã QR'),
           _logoRow('Logo giữa mã QR', _center, true),
           _logoRow('Logo dưới mã QR', _bottom, false),
           if (prev != null) ...<Widget>[
-            const SizedBox(height: 12),
-            const Text('Xem trước (số tiền mẫu 10.000 đ):'),
-            const SizedBox(height: 8),
-            Center(child: QrWithLogos(data: prev, size: 200, centerLogo: _center, bottomLogo: _bottom)),
+            const SectionHeader(title: 'Xem trước mã QR'),
+            AppCard(
+              child: Column(
+                children: <Widget>[
+                  Text(
+                    'Số tiền mẫu 10.000 đ',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                  const SizedBox(height: 10),
+                  QrWithLogos(data: prev, size: 200, centerLogo: _center, bottomLogo: _bottom),
+                ],
+              ),
+            ),
           ],
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           FilledButton(key: const Key('save'), onPressed: _save, child: const Text('Lưu')),
-          if (_msg != null) Padding(padding: const EdgeInsets.only(top: 16), child: Text(_msg!)),
+          if (_msg != null)
+            NoticeCard(
+              message: _msg!,
+              tone: NoticeTone.error,
+              filled: true,
+              margin: const EdgeInsets.only(top: 12),
+            ),
         ],
       ),
     );

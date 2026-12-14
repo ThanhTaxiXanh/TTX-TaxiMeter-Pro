@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../data/trip/trip_models.dart';
 import '../../domain/time/local_time.dart';
 import '../common/format.dart';
+import '../common/widgets.dart';
 import 'trip_list_screen.dart' show paymentLabel;
 
 class TripDetailScreen extends ConsumerStatefulWidget {
@@ -141,62 +142,188 @@ class _TripDetailScreenState extends ConsumerState<TripDetailScreen> {
   Widget build(BuildContext context) {
     final TripDetail? d = _d;
     if (d == null) {
-      return Scaffold(appBar: AppBar(title: const Text('Chi tiết chuyến')), body: const Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        appBar: AppBar(title: const Text('Chi tiết chuyến')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
     }
     final TripListItem t = d.item;
-    Widget row(String k, String v, {Key? key}) => Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: <Widget>[Text(k), Text(v, key: key)],
-          ),
-        );
+    final ThemeData th = Theme.of(context);
+    const Color soft = Color(0xFFB8F5DE);
     return Scaffold(
       appBar: AppBar(title: const Text('Chi tiết chuyến')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         children: <Widget>[
-          Center(
-            child: Text(formatVnd(t.effectiveTotalVnd),
-                key: const Key('total'),
-                style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold)),
-          ),
-          if (t.adjustmentVnd != 0) Center(child: Text('Cước gốc ${formatVnd(t.fareTotalVnd)}, điều chỉnh ${formatVnd(t.adjustmentVnd)}')),
-          const SizedBox(height: 16),
-          row('Bắt đầu', formatLocalDateTime(t.startedAt)),
-          row('Kết thúc', formatLocalDateTime(t.endedAt)),
-          row('Thời gian', formatDuration(t.durationSec)),
-          row('Quãng đường', formatKm(t.distanceM)),
-          row('Chờ', formatDuration(t.waitingSec)),
-          const Divider(),
-          row('Mở cửa', formatVnd(d.fareOpening)),
-          row('Quãng đường', formatVnd(d.fareDistance)),
-          row('Chờ', formatVnd(d.fareWaiting)),
-          row('Phụ phí', formatVnd(d.fareSurcharge)),
-          const Divider(),
-          row('Thanh toán', paymentLabel(t.paymentMethod, t.paymentState)),
-          row('Biểu giá', '${d.configId} v${d.configVersion}'),
-          row('Mã băm cước', (d.fareHash.length > 12 ? d.fareHash.substring(0, 12) : d.fareHash)),
-          if (t.note != null) row('Ghi chú', t.note!),
-          if (t.isTest) const Text('Chuyến chạy thử: không tính vào doanh thu.'),
-          if (d.isReconstructed) const Text('Chuyến được khôi phục từ bản ghi đã xóa.'),
-          if (d.adjustments.isNotEmpty) ...<Widget>[
-            const Divider(),
-            const Text('Điều chỉnh tiền'),
-            for (final Adjustment a in d.adjustments)
-              ListTile(
-                dense: true,
-                title: Text(formatVnd(a.amountVnd)),
-                subtitle: Text('${a.reason} · ${formatLocalDateTime(a.createdAt)}'),
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: <Color>[Color(0xFF0A3B31), Color(0xFF11795C)],
               ),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'TỔNG CƯỚC',
+                  style: th.textTheme.labelSmall?.copyWith(
+                    color: soft,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    formatVnd(t.effectiveTotalVnd),
+                    key: const Key('total'),
+                    style: th.textTheme.displaySmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -1,
+                    ),
+                  ),
+                ),
+                if (t.adjustmentVnd != 0) ...<Widget>[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Cước gốc ${formatVnd(t.fareTotalVnd)} · điều chỉnh ${formatVnd(t.adjustmentVnd)}',
+                    style: th.textTheme.bodySmall?.copyWith(color: soft),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: <Widget>[
+                    StatusPill(
+                      label: paymentLabel(t.paymentMethod, t.paymentState),
+                      color: t.paymentState == 'PAID' ? const Color(0xFF7CFFC4) : soft,
+                      compact: true,
+                    ),
+                    if (t.isTest)
+                      StatusPill(label: 'CHẠY THỬ', color: const Color(0xFFFFD479), compact: true),
+                    if (d.isReconstructed)
+                      StatusPill(label: 'ĐÃ KHÔI PHỤC', color: const Color(0xFF9AD6FF), compact: true),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          const SectionHeader(title: 'Chuyến đi'),
+          InfoCard(
+            rows: <Widget>[
+              InfoRow(label: 'Bắt đầu', value: formatLocalDateTime(t.startedAt)),
+              InfoRow(label: 'Kết thúc', value: formatLocalDateTime(t.endedAt)),
+              InfoRow(label: 'Thời gian', value: formatDuration(t.durationSec)),
+              InfoRow(label: 'Quãng đường', value: formatKm(t.distanceM)),
+              InfoRow(label: 'Chờ', value: formatDuration(t.waitingSec)),
+            ],
+          ),
+          const SizedBox(height: 20),
+          const SectionHeader(title: 'Chi tiết cước'),
+          InfoCard(
+            rows: <Widget>[
+              InfoRow(label: 'Mở cửa', value: formatVnd(d.fareOpening)),
+              InfoRow(label: 'Quãng đường', value: formatVnd(d.fareDistance)),
+              InfoRow(label: 'Chờ', value: formatVnd(d.fareWaiting)),
+              InfoRow(label: 'Phụ phí', value: formatVnd(d.fareSurcharge)),
+            ],
+          ),
+          const SizedBox(height: 20),
+          const SectionHeader(title: 'Sổ & dấu vết'),
+          InfoCard(
+            rows: <Widget>[
+              InfoRow(label: 'Biểu giá', value: '${d.configId} v${d.configVersion}'),
+              InfoRow(
+                label: 'Mã băm cước',
+                value: d.fareHash.length > 12 ? d.fareHash.substring(0, 12) : d.fareHash,
+                monospace: true,
+              ),
+              if (t.note != null) InfoRow(label: 'Ghi chú', value: t.note!),
+            ],
+          ),
+          if (d.adjustments.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 20),
+            const SectionHeader(title: 'Điều chỉnh tiền'),
+            AppCard(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                children: <Widget>[
+                  for (int i = 0; i < d.adjustments.length; i++) ...<Widget>[
+                    if (i > 0) const Divider(indent: 12, endIndent: 12),
+                    ListTile(
+                      dense: true,
+                      title: Text(
+                        formatVnd(d.adjustments[i].amountVnd),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        '${d.adjustments[i].reason} · ${formatLocalDateTime(d.adjustments[i].createdAt)}',
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ],
-          const SizedBox(height: 16),
-          Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-            OutlinedButton(key: const Key('btn_edit'), onPressed: _edit, child: const Text('Sửa ghi chú')),
-            OutlinedButton(key: const Key('btn_adjust'), onPressed: _adjust, child: const Text('Điều chỉnh tiền')),
-            OutlinedButton(key: const Key('btn_trash'), onPressed: _trash, child: const Text('Chuyển vào thùng rác')),
-          ]),
         ],
+      ),
+      // Thanh hanh dong luon hien o day man hinh.
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+          decoration: BoxDecoration(
+            color: th.colorScheme.surface,
+            border: Border(top: BorderSide(color: th.colorScheme.outlineVariant.withOpacity(0.4))),
+          ),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('btn_edit'),
+                  onPressed: _edit,
+                  icon: const Icon(Icons.edit_note, size: 18),
+                  label: const Text('Sửa ghi chú'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('btn_adjust'),
+                  onPressed: _adjust,
+                  icon: const Icon(Icons.tune, size: 18),
+                  label: const Text('Điều chỉnh'),
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 52,
+                height: 48,
+                child: Tooltip(
+                  message: 'Chuyển vào thùng rác',
+                  child: OutlinedButton(
+                    key: const Key('btn_trash'),
+                    onPressed: _trash,
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      foregroundColor: th.colorScheme.error,
+                    ),
+                    child: const Icon(Icons.delete_outline, size: 20),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

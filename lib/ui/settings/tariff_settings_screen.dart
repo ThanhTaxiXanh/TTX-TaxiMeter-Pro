@@ -8,6 +8,7 @@ import '../../data/tariff/tariff_repository.dart';
 import '../../domain/tariff/default_tariff.dart';
 import '../../platform/files.dart';
 import '../common/format.dart';
+import '../common/widgets.dart';
 import 'tariff_edit_screen.dart';
 
 class TariffSettingsScreen extends ConsumerStatefulWidget {
@@ -78,8 +79,73 @@ class _TariffSettingsScreenState extends ConsumerState<TariffSettingsScreen> {
     return 'Mở cửa ${formatVnd(o['fareVnd'] as int)} · $tiers bậc giá';
   }
 
+  Widget _tariffCard(ThemeData t, TariffSummary item) => AppCard(
+        padding: const EdgeInsets.fromLTRB(14, 12, 8, 8),
+        borderColor: item.active ? t.colorScheme.primary.withOpacity(0.45) : null,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(item.configId, style: t.textTheme.titleMedium),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Phiên bản ${item.version} · ${_summary(item.json)}',
+                        style: t.textTheme.bodySmall?.copyWith(
+                          color: t.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (item.active) ...<Widget>[
+                  const SizedBox(width: 8),
+                  StatusPill(
+                    label: 'ĐANG DÙNG',
+                    color: t.colorScheme.primary,
+                    icon: Icons.check_circle,
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 4,
+              children: <Widget>[
+                if (!item.active)
+                  TextButton(
+                    key: Key('tariff_use_${item.configId}'),
+                    onPressed: () => _select(item),
+                    child: const Text('Chọn dùng'),
+                  ),
+                TextButton(
+                  key: Key('tariff_edit_${item.configId}'),
+                  onPressed: () => _edit(item.json, isNew: false, active: item.active),
+                  child: const Text('Sửa'),
+                ),
+                TextButton(
+                  key: Key('tariff_copy_${item.configId}'),
+                  onPressed: () => _edit(
+                    <String, dynamic>{...item.json, 'configId': '${item.configId}-ban-sao'},
+                    isNew: true,
+                    active: false,
+                  ),
+                  child: const Text('Nhân bản'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
+    final ThemeData t = Theme.of(context);
     final List<TariffSummary>? items = _items;
     return Scaffold(
       appBar: AppBar(title: const Text('Biểu giá')),
@@ -90,10 +156,13 @@ class _TariffSettingsScreenState extends ConsumerState<TariffSettingsScreen> {
         label: const Text('Thêm biểu giá'),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
         children: <Widget>[
-          const Text('Có thể lưu nhiều biểu giá (vd xe 4 chỗ, 7 chỗ) và chọn một biểu giá dùng cho chuyến mới. '
-              'Mỗi lần sửa tạo phiên bản mới; mỗi chuyến giữ nguyên biểu giá lúc bắt đầu. Biểu giá mặc định chỉ là MẪU.'),
+          const NoticeCard(
+            message: 'Lưu nhiều biểu giá (vd xe 4 chỗ, 7 chỗ) và chọn một biểu giá cho chuyến mới. '
+                'Mỗi lần sửa tạo phiên bản mới; mỗi chuyến giữ biểu giá lúc bắt đầu. '
+                'Biểu giá mặc định chỉ là mẫu.',
+          ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             key: const Key('tariff_import'),
@@ -102,42 +171,29 @@ class _TariffSettingsScreenState extends ConsumerState<TariffSettingsScreen> {
             label: const Text('Nhập biểu giá từ tệp JSON'),
           ),
           if (_msg != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text(_msg!, style: TextStyle(color: _error ? Theme.of(context).colorScheme.error : null)),
+            NoticeCard(
+              message: _msg!,
+              tone: _error ? NoticeTone.error : NoticeTone.success,
+              filled: true,
+              margin: const EdgeInsets.only(top: 12),
             ),
-          const SizedBox(height: 16),
-          if (items == null) const Center(child: CircularProgressIndicator()),
-          if (items != null)
-            for (final TariffSummary t in items)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Row(children: <Widget>[
-                        Icon(t.active ? Icons.check_circle : Icons.radio_button_unchecked, color: t.active ? Colors.green : null),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text('${t.configId} · v${t.version}', style: Theme.of(context).textTheme.titleMedium)),
-                      ]),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 32, top: 4),
-                        child: Text('${t.active ? 'Đang dùng · ' : ''}${_summary(t.json)}'),
-                      ),
-                      Wrap(spacing: 8, children: <Widget>[
-                        if (!t.active)
-                          TextButton(key: Key('tariff_use_${t.configId}'), onPressed: () => _select(t), child: const Text('Chọn dùng')),
-                        TextButton(key: Key('tariff_edit_${t.configId}'), onPressed: () => _edit(t.json, isNew: false, active: t.active), child: const Text('Sửa')),
-                        TextButton(
-                          key: Key('tariff_copy_${t.configId}'),
-                          onPressed: () => _edit(<String, dynamic>{...t.json, 'configId': '${t.configId}-ban-sao'}, isNew: true, active: false),
-                          child: const Text('Nhân bản'),
-                        ),
-                      ]),
-                    ],
-                  ),
-                ),
+          SectionHeader(title: 'Biểu giá đã lưu'),
+          if (items == null)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 32),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (items.isEmpty)
+            const EmptyState(
+              icon: Icons.payments_outlined,
+              title: 'Chưa có biểu giá',
+              message: 'Bấm "Thêm biểu giá" hoặc nhập từ tệp JSON.',
+            )
+          else
+            for (final TariffSummary item in items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: _tariffCard(t, item),
               ),
         ],
       ),

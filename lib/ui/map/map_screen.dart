@@ -14,6 +14,8 @@ import '../../domain/traffic/speed_limit.dart';
 import '../../domain/traffic/traffic_geojson.dart';
 import '../../domain/traffic/traffic_models.dart';
 import '../common/format.dart';
+import '../common/theme.dart';
+import '../common/widgets.dart';
 import 'map_icons.dart';
 import 'report_sheet.dart';
 import 'speed_limit_sign.dart';
@@ -464,13 +466,23 @@ class _MapScreenState extends ConsumerState<MapScreen> {
       builder: (BuildContext c) => StatefulBuilder(
         builder: (BuildContext c, StateSetter set) => SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                const Text('Kiểu bản đồ'),
-                const SizedBox(height: 8),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 16),
+                    decoration: BoxDecoration(
+                      color: Theme.of(c).colorScheme.onSurfaceVariant.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                SectionHeader(title: 'Kiểu bản đồ'),
                 SegmentedButton<String>(
                   key: const Key('family_picker'),
                   segments: const <ButtonSegment<String>>[
@@ -485,9 +497,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                     _applyTheme();
                   },
                 ),
-                const SizedBox(height: 16),
-                const Text('Cảnh báo khoảng cách tới biển'),
                 const SizedBox(height: 8),
+                SectionHeader(title: 'Cảnh báo khoảng cách tới biển'),
                 SegmentedButton<int>(
                   key: const Key('warn_picker'),
                   segments: const <ButtonSegment<int>>[
@@ -566,14 +577,21 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    if (_error != null)
-                      Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                    const Text(
-                      'Chưa có bản đồ offline. Hãy tải file vietnam.pmtiles về điện thoại '
-                      'rồi bấm nút bên dưới để chọn file.',
-                      textAlign: TextAlign.center,
+                    const EmptyState(
+                      icon: Icons.map_outlined,
+                      title: 'Chưa có bản đồ offline',
+                      message: 'Tải file vietnam.pmtiles về điện thoại rồi bấm nút bên dưới để chọn file. '
+                          'Bản đồ chạy hoàn toàn trên máy, không cần mạng.',
                     ),
-                    const SizedBox(height: 16),
+                    if (_error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Text(
+                          _error!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Theme.of(context).colorScheme.error),
+                        ),
+                      ),
                     FilledButton.icon(
                       key: const Key('pick_map_body'),
                       onPressed: _pick,
@@ -621,11 +639,22 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     );
   }
 
-  Widget _glass({required Widget child, EdgeInsets padding = const EdgeInsets.all(10)}) => Container(
+  /// Khung kinh mo (kinh mo toi) giu chu doc duoc tren moi kieu ban do.
+  Widget _glass({
+    required Widget child,
+    EdgeInsets padding = const EdgeInsets.all(10),
+    double radius = 16,
+    bool pill = false,
+  }) =>
+      Container(
         padding: padding,
         decoration: BoxDecoration(
-          color: Colors.black.withOpacity(0.55),
-          borderRadius: BorderRadius.circular(14),
+          color: Colors.black.withOpacity(0.62),
+          borderRadius: BorderRadius.circular(pill ? 999 : radius),
+          border: Border.all(color: Colors.white.withOpacity(0.14)),
+          boxShadow: const <BoxShadow>[
+            BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4)),
+          ],
         ),
         child: DefaultTextStyle.merge(style: const TextStyle(color: Colors.white), child: child),
       );
@@ -633,14 +662,23 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   Widget _roundButton(Key key, IconData icon, VoidCallback onTap, {String? tooltip, bool active = false}) =>
       Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: Material(
-          color: Colors.black.withOpacity(0.55),
-          shape: const CircleBorder(),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.black.withOpacity(0.62),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: active ? TtxTheme.seed : Colors.white.withOpacity(0.16),
+              width: active ? 2 : 1,
+            ),
+            boxShadow: const <BoxShadow>[
+              BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 3)),
+            ],
+          ),
           child: IconButton(
             key: key,
             tooltip: tooltip,
-            iconSize: 28,
-            color: active ? Colors.amber : Colors.white,
+            iconSize: 26,
+            color: active ? const Color(0xFF7BF0CB) : Colors.white,
             icon: Icon(icon),
             onPressed: onTap,
           ),
@@ -652,7 +690,8 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: _glass(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        pill: true,
+        padding: const EdgeInsets.fromLTRB(12, 7, 12, 7),
         child: Row(
           key: key,
           mainAxisSize: MainAxisSize.min,
@@ -726,6 +765,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
             children: <Widget>[
               if (_ahead.isNotEmpty)
                 _glass(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                   child: Column(
                     key: const Key('ahead'),
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -744,23 +784,39 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               const SizedBox(height: 10),
               Container(
                 key: const Key('speedometer'),
-                width: 76,
-                height: 76,
+                width: 84,
+                height: 84,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.black.withOpacity(0.6),
-                  border: Border.all(color: over ? Colors.redAccent : Colors.white54, width: 4),
+                  color: Colors.black.withOpacity(0.66),
+                  border: Border.all(
+                    color: over ? const Color(0xFFFF6B6B) : Colors.white.withOpacity(0.22),
+                    width: 4,
+                  ),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: over
+                          ? const Color(0x66FF5252)
+                          : Colors.black.withOpacity(0.35),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     Text('$_speedKmh',
                         style: TextStyle(
-                            color: over ? Colors.redAccent : Colors.white,
-                            fontSize: 28,
+                            color: over ? const Color(0xFFFF8A80) : Colors.white,
+                            fontSize: 30,
+                            height: 1.0,
                             fontWeight: FontWeight.w800)),
-                    const Text('km/h', style: TextStyle(color: Colors.white70, fontSize: 11)),
+                    const SizedBox(height: 2),
+                    const Text('km/h',
+                        style: TextStyle(
+                            color: Colors.white70, fontSize: 11, letterSpacing: 0.4)),
                   ],
                 ),
               ),
@@ -790,17 +846,34 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           right: 12,
           bottom: 16,
           child: _glass(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
             child: Column(
               key: const Key('street'),
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                const Text('Đang đi', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                Row(
+                  children: <Widget>[
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF7BF0CB),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Text('ĐANG ĐI',
+                        style: TextStyle(
+                            color: Colors.white70, fontSize: 10, letterSpacing: 1.1)),
+                  ],
+                ),
+                const SizedBox(height: 2),
                 Text(
                   _street.isEmpty ? '—' : _street,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.2),
                 ),
               ],
             ),

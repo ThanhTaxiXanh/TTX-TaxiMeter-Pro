@@ -6,6 +6,7 @@ import '../../domain/time/local_time.dart';
 import '../../domain/traffic/traffic_geojson.dart';
 import '../../domain/traffic/traffic_models.dart';
 import '../../domain/traffic/traffic_overrides.dart';
+import '../common/widgets.dart';
 import 'report_review_screen.dart';
 import 'traffic_edit_screen.dart';
 
@@ -96,30 +97,55 @@ class _TrafficListScreenState extends ConsumerState<TrafficListScreen> {
       body: items == null
           ? const Center(child: CircularProgressIndicator())
           : items.isEmpty
-              ? const Center(child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text('Chưa có điểm nhập tay. Bấm "Thêm điểm" hoặc duyệt báo cáo từ bản đồ.',
-                      textAlign: TextAlign.center)))
-              : ListView.separated(
-                  itemCount: items.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
-                  itemBuilder: (BuildContext c, int i) {
-                    final TrafficOverrideItem o = items[i];
-                    return ListTile(
-                      key: Key('ov_${o.id}'),
-                      leading: Icon(o.isRemoval ? Icons.visibility_off : Icons.place),
-                      title: Text(overrideTitle(o)),
-                      subtitle: Text('${formatDegreesE7(o.latE7 ?? 0)}, ${formatDegreesE7(o.lngE7 ?? 0)}'
-                          ' · ${formatLocalDateTime(o.updatedAt)}'
-                          '${o.source == sourceReport ? ' · từ báo cáo' : ''}'),
-                      onTap: o.isRemoval ? null : () => _open(item: o),
-                      trailing: IconButton(
-                        tooltip: 'Xóa',
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _delete(o),
+              ? const EmptyState(
+                  icon: Icons.traffic_outlined,
+                  title: 'Chưa có điểm nhập tay',
+                  message: 'Bấm "Thêm điểm" hoặc duyệt báo cáo gửi từ màn hình bản đồ.',
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                  children: <Widget>[
+                    const SectionHeader(title: 'Điểm đã lưu'),
+                    for (final TrafficOverrideItem o in items)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: AppCard(
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                          child: ListTile(
+                            key: Key('ov_${o.id}'),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            leading: Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                color: (o.isRemoval
+                                        ? Theme.of(context).colorScheme.error
+                                        : Theme.of(context).colorScheme.primary)
+                                    .withOpacity(0.14),
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                              child: Icon(
+                                o.isRemoval ? Icons.visibility_off : Icons.place,
+                                size: 20,
+                                color: o.isRemoval
+                                    ? Theme.of(context).colorScheme.error
+                                    : Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                            title: Text(overrideTitle(o)),
+                            subtitle: Text('${formatDegreesE7(o.latE7 ?? 0)}, ${formatDegreesE7(o.lngE7 ?? 0)}'
+                                ' · ${formatLocalDateTime(o.updatedAt)}'
+                                '${o.source == sourceReport ? ' · từ báo cáo' : ''}'),
+                            onTap: o.isRemoval ? null : () => _open(item: o),
+                            trailing: IconButton(
+                              tooltip: 'Xóa',
+                              icon: const Icon(Icons.delete_outline),
+                              onPressed: () => _delete(o),
+                            ),
+                          ),
+                        ),
                       ),
-                    );
-                  },
+                  ],
                 ),
     );
   }

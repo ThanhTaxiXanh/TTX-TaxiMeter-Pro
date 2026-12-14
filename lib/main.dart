@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/providers.dart';
 import 'data/db/open_database.dart';
+import 'ui/common/theme.dart';
 import 'ui/dashboard/dashboard_screen.dart';
 
 void main() {
@@ -28,12 +29,8 @@ class TtxApp extends ConsumerWidget {
       title: 'TTX TaxiMeter Pro',
       debugShowCheckedModeBanner: false,
       themeMode: ref.watch(themeModeProvider),
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.green),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        colorSchemeSeed: Colors.green,
-      ),
+      theme: TtxTheme.light(),
+      darkTheme: TtxTheme.dark(),
       home: const DashboardScreen(),
     );
   }

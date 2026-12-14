@@ -98,7 +98,19 @@ Cổng chuyển Phase: Phase N phải pass 100% `flutter analyze` + `flutter tes
 ## Việc còn chờ chủ dự án
 - Ý nghĩa test "E8" đã hiểu = replay fixture (`replay_golden_test.dart`); nếu khác, báo lại.
 
+## Phase 8 — Làm mới giao diện dùng chung (2026-12-14)
+- `lib/ui/common/theme.dart`: `TtxTheme.light()/dark()` — màu chủ đạo xanh ngọc, nền tối `#0E1316`, card bo 20 + viền mảnh, kiểu chữ/nút/ô nhập/chip/snackbar thống nhất. `main.dart` dùng theme này thay `colorSchemeSeed: Colors.green`.
+- `lib/ui/common/widgets.dart`: `AppCard`, `StatCard`, `SectionHeader`, `StatusPill`, `SettingsTile`, `InfoRow`, `EmptyState`, `NoticeCard` (khung thông báo: ghi chú hoặc báo lỗi/thành công có nền màu), `ActionCard` (mô tả + nút rộng hết bề ngang), `InfoCard` (các dòng `InfoRow` ngăn bằng đường kẻ). Màn hình mới nên dùng lại các widget này.
+- Làm lại màn hình: Dashboard (thẻ cước gradient lớn, 4 ô số liệu, cảnh báo tốc độ/camera, 4 nút thao tác nhanh, nút chạy/kết thúc cố định đáy), Cài đặt (nhóm theo 5 mục, ô có icon tròn), Chuyến đi (card, nhãn thanh toán), Chi tiết chuyến (thẻ tổng cước + nhãn trạng thái, thanh hành động cố định đáy), Doanh thu (thẻ tổng + ô số liệu + bảng tiền đã thu).
+- Giữ nguyên mọi `Key` mà test dùng (`fare`, `distance`, `elapsed`, `waiting`, `speed`, `start`, `stop`, `gps`, `map`, `traffic_list`, `trip_list`, `bank_settings`, `settings`, `camera_warning`, `trip_*`, `total`, `rev_*`, `set_*`, `btn_*`).
+- Bỏ 4 dependency không dùng: `google_fonts`, `fl_chart`, `intl`, `url_launcher` (không file nào trong `lib/`/`test/` import; `google_fonts` còn tải font qua mạng, trái quy tắc offline).
+- Áp bộ giao diện chung cho phần còn lại: màn Bản đồ (khung kính, nút tròn, đồng hồ tốc độ, thanh tên đường, trạng thái rỗng), hộp thoại Thanh toán (thẻ số tiền, thông tin chuyến/QR, thanh hành động cố định đáy) và các màn con trong Cài đặt (Biểu giá + sửa biểu giá, Tài khoản nhận tiền + sửa, Bản đồ, Biển báo & camera + sửa điểm + duyệt báo cáo, Giao diện, Sao lưu, Dọn dẹp, Vùng nguy hiểm, Giới thiệu).
+- Vẫn giữ nguyên mọi `Key` mà test dùng; `flutter analyze` sạch, `flutter test` 163/163 xanh.
+
 ## Nhật ký
+- 2026-12-14: Làm mới giao diện (theme + widget dùng chung + 5 màn hình), bỏ dependency không dùng, viết lại README; CI xanh.
+- 2026-12-14: Áp giao diện chung cho Bản đồ, hộp thoại Thanh toán và 12 màn con trong Cài đặt; giữ nguyên Key, test xanh.
+- 2026-12-14: Gộp khung thông báo và thẻ thông tin lặp thành `NoticeCard` / `ActionCard` / `InfoCard`, bỏ code trùng ở hộp thoại Thanh toán, 10 màn Cài đặt, Duyệt báo cáo, Chi tiết chuyến, Doanh thu; giữ nguyên Key, test xanh.
 - 2026-11-26: Phase 5a-5c (dữ liệu biển báo/POI, PMTiles reader + tile server cục bộ, MapScreen, cảnh báo trên Dashboard); CI xanh.
 - 2026-11-26: Phase 4 xong (chuyến đi, thùng rác, tombstone transaction, doanh thu, đối soát); CI xanh.
 - 2026-11-26: Phase 3 code xong (VietQR, ngân hàng, thanh toán); sửa crash thiếu icon thông báo ở Phase 2.

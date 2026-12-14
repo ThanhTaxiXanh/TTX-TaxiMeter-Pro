@@ -7,6 +7,7 @@ import '../../domain/time/local_time.dart';
 import '../../domain/traffic/traffic_geojson.dart';
 import '../../domain/traffic/traffic_models.dart';
 import '../../domain/traffic/traffic_overrides.dart';
+import '../common/widgets.dart';
 
 /// Duyet bao cao bien/camera tu ban do: dong y -> thanh diem sua tay; tu choi -> bo qua.
 class ReportReviewScreen extends ConsumerStatefulWidget {
@@ -69,27 +70,64 @@ class _ReportReviewScreenState extends ConsumerState<ReportReviewScreen> {
       body: items == null
           ? const Center(child: CircularProgressIndicator())
           : items.isEmpty
-              ? const Center(child: Text('Chưa có báo cáo nào.'))
+              ? const EmptyState(
+                  icon: Icons.rule,
+                  title: 'Chưa có báo cáo nào',
+                  message: 'Báo cáo gửi từ màn hình bản đồ sẽ hiện ở đây để duyệt.',
+                )
               : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                   children: <Widget>[
                     if (_error != null)
-                      Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                      NoticeCard(
+                        message: _error!,
+                        tone: NoticeTone.error,
+                        filled: true,
+                        margin: const EdgeInsets.only(bottom: 12),
                       ),
+                    const SectionHeader(title: 'Báo cáo gửi lên'),
                     for (final TrafficReportItem r in items)
-                      Card(
-                        key: Key('report_${r.id}'),
-                        margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: AppCard(
+                          padding: const EdgeInsets.fromLTRB(14, 12, 8, 8),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
-                              Text(_title(r), style: Theme.of(context).textTheme.titleMedium),
-                              Text('${r.latE7 == null ? '' : '${formatDegreesE7(r.latE7!)}, ${formatDegreesE7(r.lngE7 ?? 0)} · '}'
-                                  '${formatLocalDateTime(r.reportedAt)} · ${_statusLabel(r.status)}'),
-                              if (r.proposed['note'] != null) Text('Ghi chú: ${r.proposed['note']}'),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Expanded(
+                                    child: Text(
+                                      _title(r),
+                                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 15),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  StatusPill(
+                                    label: _statusLabel(r.status).toUpperCase(),
+                                    compact: true,
+                                    color: r.status == 'PENDING'
+                                        ? const Color(0xFFF0A63C)
+                                        : (r.status == 'APPROVED'
+                                            ? Theme.of(context).colorScheme.primary
+                                            : Theme.of(context).colorScheme.error),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                '${r.latE7 == null ? '' : '${formatDegreesE7(r.latE7!)}, ${formatDegreesE7(r.lngE7 ?? 0)} · '}'
+                                '${formatLocalDateTime(r.reportedAt)}',
+                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                              if (r.proposed['note'] != null)
+                                Text(
+                                  'Ghi chú: ${r.proposed['note']}',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
                               if (r.status == 'PENDING')
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
@@ -99,8 +137,10 @@ class _ReportReviewScreenState extends ConsumerState<ReportReviewScreen> {
                                       onPressed: () => _reject(r),
                                       child: const Text('Từ chối'),
                                     ),
+                                    const SizedBox(width: 6),
                                     FilledButton(
                                       key: Key('approve_${r.id}'),
+                                      style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
                                       onPressed: () => _approve(r),
                                       child: const Text('Đồng ý'),
                                     ),
@@ -110,7 +150,6 @@ class _ReportReviewScreenState extends ConsumerState<ReportReviewScreen> {
                           ),
                         ),
                       ),
-                    const SizedBox(height: 16),
                   ],
                 ),
     );

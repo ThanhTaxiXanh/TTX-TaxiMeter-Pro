@@ -8,6 +8,7 @@ build/
 *.freezed.dart
 # Android
 android/local.properties
+android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java
 android/.gradle/
 android/captures/
 android/app/debug/

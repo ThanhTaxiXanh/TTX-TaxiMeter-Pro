@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../data/tariff/tariff_repository.dart';
+import '../common/widgets.dart';
 
 class _Tier {
   _Tier(String upTo, String price)
@@ -136,27 +137,35 @@ class _TariffEditScreenState extends ConsumerState<TariffEditScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData t = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(widget.isNew ? 'Biểu giá mới' : 'Sửa biểu giá')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: <Widget>[
-          TextField(
-            key: const Key('tariff_name'),
-            controller: _name,
-            enabled: widget.isNew,
-            decoration: const InputDecoration(labelText: 'Tên biểu giá (vd taxi-4-cho)'),
+          const SectionHeader(title: 'Thông tin chung'),
+          AppCard(
+            padding: const EdgeInsets.fromLTRB(14, 16, 14, 4),
+            child: Column(
+              children: <Widget>[
+                TextField(
+                  key: const Key('tariff_name'),
+                  controller: _name,
+                  enabled: widget.isNew,
+                  decoration: const InputDecoration(labelText: 'Tên biểu giá (vd taxi-4-cho)'),
+                ),
+                const SizedBox(height: 12),
+                _num('Giá mở cửa', _openFare, key: const Key('open_fare'), suffix: 'đ'),
+                _num('Số km đã gồm trong giá mở cửa', _openKm, key: const Key('open_km'), decimal: true, suffix: 'km'),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          _num('Giá mở cửa', _openFare, key: const Key('open_fare'), suffix: 'đ'),
-          _num('Số km đã gồm trong giá mở cửa', _openKm, key: const Key('open_km'), decimal: true, suffix: 'km'),
-          const Divider(),
-          Text('Các bậc giá theo km', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
+          const SectionHeader(title: 'Các bậc giá theo km'),
           for (int i = 0; i < _tiers.length; i++)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: AppCard(
+                padding: const EdgeInsets.fromLTRB(14, 10, 4, 4),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -164,11 +173,40 @@ class _TariffEditScreenState extends ConsumerState<TariffEditScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text('Bậc ${i + 1}'),
-                          const SizedBox(height: 8),
-                          if (i == _tiers.length - 1)
-                            const Text('Từ đây trở đi (không giới hạn)')
-                          else
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Row(
+                              children: <Widget>[
+                                Container(
+                                  width: 24,
+                                  height: 24,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    color: t.colorScheme.primary.withOpacity(0.14),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    '${i + 1}',
+                                    style: t.textTheme.labelSmall?.copyWith(
+                                      color: t.colorScheme.primary,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    i == _tiers.length - 1
+                                        ? 'Từ bậc trước trở đi (không giới hạn)'
+                                        : 'Bậc ${i + 1}',
+                                    style: t.textTheme.titleMedium?.copyWith(fontSize: 14),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          if (i != _tiers.length - 1)
                             _num('Đến km thứ', _tiers[i].upTo, key: Key('tier_up_$i'), decimal: true, suffix: 'km'),
                           _num('Giá mỗi km', _tiers[i].price, key: Key('tier_price_$i'), suffix: 'đ/km'),
                         ],
@@ -184,20 +222,42 @@ class _TariffEditScreenState extends ConsumerState<TariffEditScreen> {
                 ),
               ),
             ),
-          OutlinedButton.icon(key: const Key('tier_add'), onPressed: _addTier, icon: const Icon(Icons.add), label: const Text('Thêm bậc giá')),
-          const Divider(height: 32),
-          _num('Giá chờ mỗi giờ', _wait, key: const Key('wait_rate'), suffix: 'đ/giờ'),
-          _num('Làm tròn cước đến', _round, key: const Key('round_unit'), suffix: 'đ'),
-          SwitchListTile(
-            key: const Key('tariff_activate'),
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Dùng cho các chuyến mới'),
-            subtitle: const Text('Chuyến đang chạy luôn giữ biểu giá lúc bắt đầu.'),
-            value: _activate,
-            onChanged: (bool v) => setState(() => _activate = v),
+          OutlinedButton.icon(
+            key: const Key('tier_add'),
+            onPressed: _addTier,
+            icon: const Icon(Icons.add),
+            label: const Text('Thêm bậc giá'),
           ),
-          if (_err != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_err!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
-          const SizedBox(height: 16),
+          const SectionHeader(title: 'Giá chờ & làm tròn'),
+          AppCard(
+            padding: const EdgeInsets.fromLTRB(14, 16, 14, 4),
+            child: Column(
+              children: <Widget>[
+                _num('Giá chờ mỗi giờ', _wait, key: const Key('wait_rate'), suffix: 'đ/giờ'),
+                _num('Làm tròn cước đến', _round, key: const Key('round_unit'), suffix: 'đ'),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            child: SwitchListTile(
+              key: const Key('tariff_activate'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+              title: const Text('Dùng cho các chuyến mới'),
+              subtitle: const Text('Chuyến đang chạy luôn giữ biểu giá lúc bắt đầu.'),
+              value: _activate,
+              onChanged: (bool v) => setState(() => _activate = v),
+            ),
+          ),
+          if (_err != null)
+            NoticeCard(
+              message: _err!,
+              tone: NoticeTone.error,
+              filled: true,
+              margin: const EdgeInsets.only(top: 12),
+            ),
+          const SizedBox(height: 20),
           FilledButton(key: const Key('tariff_save'), onPressed: _save, child: const Text('Lưu biểu giá')),
         ],
       ),

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../data/backup/purge_service.dart';
 import '../../platform/files.dart';
+import '../common/widgets.dart';
 
 /// Moi thao tac xoa phai go dung "XOA"; xoa so doi soat (tombstone) can xac nhan rieng.
 class DangerZoneScreen extends ConsumerWidget {
@@ -16,11 +17,15 @@ class DangerZoneScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Vùng nguy hiểm')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: <Widget>[
-          Text('Các thao tác dưới đây không hoàn tác được. Gõ đúng $deleteConfirmWord để mở nút xóa.',
-              style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          const SizedBox(height: 12),
+          NoticeCard(
+            icon: Icons.warning_amber_rounded,
+            tone: NoticeTone.error,
+            filled: true,
+            message: 'Các thao tác dưới đây không hoàn tác được. Gõ đúng $deleteConfirmWord để mở nút xóa.',
+          ),
+          const SectionHeader(title: 'Thao tác xóa'),
           _DangerCard(
             id: 'trash',
             title: 'Dọn sạch thùng rác ngay',
@@ -119,31 +124,68 @@ class _DangerCardState extends ConsumerState<_DangerCard> {
 
   @override
   Widget build(BuildContext context) {
+    final ThemeData t = Theme.of(context);
     final bool ok = isDeleteConfirmed(_c.text);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: AppCard(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(widget.title, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(widget.body),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: t.colorScheme.error.withOpacity(0.14),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Icon(Icons.delete_forever_outlined, size: 18, color: t.colorScheme.error),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(widget.title, style: t.textTheme.titleMedium?.copyWith(fontSize: 15)),
+                      const SizedBox(height: 4),
+                      Text(
+                        widget.body,
+                        style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             TextField(
               key: Key('confirm_${widget.id}'),
               controller: _c,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(labelText: 'Gõ $deleteConfirmWord để xác nhận'),
             ),
-            const SizedBox(height: 8),
-            FilledButton(
-              key: Key('run_${widget.id}'),
-              style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
-              onPressed: ok && !_busy ? _go : null,
-              child: Text(widget.action),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                key: Key('run_${widget.id}'),
+                style: FilledButton.styleFrom(backgroundColor: t.colorScheme.error),
+                onPressed: ok && !_busy ? _go : null,
+                child: Text(widget.action),
+              ),
             ),
-            if (_msg != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_msg!)),
+            if (_msg != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(
+                  _msg!,
+                  style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                ),
+              ),
           ],
         ),
       ),

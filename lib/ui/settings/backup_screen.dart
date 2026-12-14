@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../data/backup/backup_service.dart';
 import '../../platform/files.dart';
+import '../common/widgets.dart';
 import 'about_screen.dart';
 
 class BackupScreen extends ConsumerStatefulWidget {
@@ -96,29 +97,48 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Sao lưu & khôi phục')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: <Widget>[
-          const Text('Bản sao lưu là tệp ZIP gồm cơ sở dữ liệu, cài đặt và checksum SHA-256 từng tệp. '
-              'Số tài khoản nhận tiền nằm trong cơ sở dữ liệu nên khôi phục xong không phải nhập lại.'),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            key: const Key('backup_now'),
-            onPressed: _busy ? null : _backup,
-            icon: const Icon(Icons.backup),
-            label: const Text('Tạo bản sao lưu và chia sẻ'),
+          const NoticeCard(
+            icon: Icons.shield_outlined,
+            message: 'Bản sao lưu là tệp ZIP gồm cơ sở dữ liệu, cài đặt và checksum SHA-256 từng tệp. '
+                'Số tài khoản nhận tiền nằm trong cơ sở dữ liệu nên khôi phục xong không phải nhập lại.',
           ),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            key: const Key('restore_pick'),
-            onPressed: _busy ? null : _restore,
-            icon: const Icon(Icons.restore),
-            label: const Text('Khôi phục từ tệp ZIP…'),
+          const SectionHeader(title: 'Sao lưu'),
+          ActionCard(
+            message: 'Tạo tệp ZIP rồi chia sẻ ra nơi an toàn (Drive, máy tính...).',
+            actions: <Widget>[
+              FilledButton.icon(
+                key: const Key('backup_now'),
+                onPressed: _busy ? null : _backup,
+                icon: const Icon(Icons.backup),
+                label: const Text('Tạo bản sao lưu và chia sẻ'),
+              ),
+            ],
           ),
-          if (_busy) const Padding(padding: EdgeInsets.only(top: 16), child: LinearProgressIndicator()),
+          const SectionHeader(title: 'Khôi phục'),
+          ActionCard(
+            message: 'Chọn tệp ZIP đã sao lưu. App kiểm tra checksum trước khi thay dữ liệu.',
+            actions: <Widget>[
+              OutlinedButton.icon(
+                key: const Key('restore_pick'),
+                onPressed: _busy ? null : _restore,
+                icon: const Icon(Icons.restore),
+                label: const Text('Khôi phục từ tệp ZIP…'),
+              ),
+            ],
+          ),
+          if (_busy)
+            const Padding(
+              padding: EdgeInsets.only(top: 16),
+              child: LinearProgressIndicator(),
+            ),
           if (_msg != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 16),
-              child: Text(_msg!, style: TextStyle(color: _error ? Theme.of(context).colorScheme.error : null)),
+            NoticeCard(
+              message: _msg!,
+              tone: _error ? NoticeTone.error : NoticeTone.success,
+              filled: true,
+              margin: const EdgeInsets.only(top: 12),
             ),
         ],
       ),
