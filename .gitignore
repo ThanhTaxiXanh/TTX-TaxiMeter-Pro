@@ -4,6 +4,7 @@
 .flutter-plugins
 .flutter-plugins-dependencies
 build/
+dist/
 *.g.dart
 *.freezed.dart
 # Android
